@@ -1,303 +1,76 @@
-<!doctype html>
-<html lang="pt-BR">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#123b2c">
-  <title>Calculadora de Carregamento</title>
-  <style>
-    :root {
-      color-scheme: light;
-      --green: #145c3e;
-      --green-dark: #103c2d;
-      --green-soft: #e8f3ed;
-      --ink: #17231d;
-      --muted: #65736b;
-      --line: #dce5df;
-      --bg: #f3f6f4;
-      --white: #fff;
-      --warning: #8a5700;
-      --warning-bg: #fff4d9;
-      --danger: #a52b2b;
-      --danger-bg: #fdeaea;
-      --shadow: 0 12px 34px rgba(20, 45, 31, .08);
-    }
-    * { box-sizing: border-box; }
-    body {
-      margin: 0; background: var(--bg); color: var(--ink);
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      font-variant-numeric: tabular-nums;
-    }
-    .wrap { width: min(100% - 28px, 760px); margin: 0 auto; padding: 24px 0 40px; }
-    header {
-      background: linear-gradient(135deg, var(--green-dark), #1c6a48);
-      color: white; padding: 24px; border-radius: 22px; box-shadow: var(--shadow);
-      margin-bottom: 18px;
-    }
-    .eyebrow { text-transform: uppercase; letter-spacing: .12em; font-size: .72rem; opacity: .8; font-weight: 750; }
-    h1 { margin: 7px 0 5px; font-size: clamp(1.55rem, 5vw, 2.1rem); line-height: 1.12; }
-    header p { margin: 0; opacity: .86; font-size: .94rem; }
-    .panel {
-      background: var(--white); border: 1px solid var(--line); border-radius: 18px;
-      padding: 20px; margin-top: 14px; box-shadow: 0 4px 16px rgba(20,45,31,.035);
-    }
-    h2 { margin: 0 0 15px; font-size: 1.08rem; }
-    .fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-    .field { min-width: 0; }
-    label { display: block; color: var(--muted); font-size: .82rem; font-weight: 650; margin-bottom: 7px; }
-    input[type=number] {
-      width: 100%; border: 1px solid #cbd8cf; border-radius: 11px; padding: 13px 12px;
-      font: inherit; font-size: 1.08rem; color: var(--ink); background: #fff; outline: none;
-    }
-    input:focus { border-color: var(--green); box-shadow: 0 0 0 3px rgba(20,92,62,.12); }
-    .toggle-row {
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-      padding: 13px 0; border-top: 1px solid #edf1ee;
-    }
-    .toggle-row:first-of-type { border-top: 0; padding-top: 0; }
-    .toggle-title { font-weight: 750; }
-    .toggle-sub { color: var(--muted); font-size: .8rem; margin-top: 2px; }
-    .switch { position: relative; width: 52px; height: 30px; flex: 0 0 auto; }
-    .switch input { opacity: 0; width: 0; height: 0; }
-    .slider {
-      position: absolute; inset: 0; cursor: pointer; background: #c7d1ca;
-      border-radius: 30px; transition: .18s;
-    }
-    .slider:before {
-      content: ""; position: absolute; height: 22px; width: 22px; left: 4px; top: 4px;
-      background: white; border-radius: 50%; transition: .18s; box-shadow: 0 1px 4px #0002;
-    }
-    .switch input:checked + .slider { background: var(--green); }
-    .switch input:checked + .slider:before { transform: translateX(22px); }
-    .hidden { display: none !important; }
-    .result-hero {
-      background: var(--green-soft); border: 1px solid #cde3d5; border-radius: 15px;
-      padding: 18px; margin-bottom: 12px;
-    }
-    .result-label { color: #456353; font-size: .83rem; font-weight: 700; }
-    .big-number { font-size: clamp(2.5rem, 11vw, 3.8rem); line-height: 1.05; color: var(--green-dark); font-weight: 850; margin: 5px 0; }
-    .small-note { color: var(--muted); font-size: .8rem; }
-    .stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .stat { border: 1px solid var(--line); border-radius: 13px; padding: 14px; }
-    .stat-label { color: var(--muted); font-size: .77rem; font-weight: 650; }
-    .stat-value { font-size: clamp(1.45rem, 6vw, 2rem); font-weight: 820; margin-top: 4px; overflow-wrap: anywhere; }
-    .summary-line { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid #edf1ee; }
-    .summary-line:last-child { border-bottom: 0; }
-    .summary-line span:first-child { color: var(--muted); font-size: .9rem; }
-    .summary-line strong { text-align: right; }
-    .status { border-radius: 11px; padding: 11px 13px; font-size: .86rem; font-weight: 700; margin-top: 12px; }
-    .ok { background: var(--green-soft); color: var(--green-dark); }
-    .warn { background: var(--warning-bg); color: var(--warning); }
-    .bad { background: var(--danger-bg); color: var(--danger); }
-    .muted-box { background: #f6f8f6; border: 1px dashed #cbd8cf; border-radius: 12px; padding: 13px; color: var(--muted); font-size: .87rem; }
-    .actions { display: flex; gap: 10px; margin-top: 14px; }
-    button {
-      border: 0; border-radius: 11px; padding: 12px 15px; font: inherit; font-weight: 750;
-      cursor: pointer; background: var(--green); color: white; min-height: 46px;
-    }
-    button.secondary { background: #edf2ee; color: var(--green-dark); }
-    button:active { transform: translateY(1px); }
-    footer { color: var(--muted); font-size: .76rem; text-align: center; padding: 20px 8px 0; line-height: 1.5; }
-    @media (max-width: 520px) {
-      .wrap { width: min(100% - 20px, 760px); padding-top: 10px; }
-      header { padding: 20px; border-radius: 17px; }
-      .panel { padding: 16px; }
-      .fields { grid-template-columns: 1fr; gap: 12px; }
-      .actions { flex-direction: column; }
-      button { width: 100%; }
-    }
-  </style>
-</head>
-<body>
-  <main class="wrap">
-    <header>
-      <div class="eyebrow">Ferramenta operacional</div>
-      <h1>Calculadora de carregamento</h1>
-      <p>Informe os dados da carreta. Os resultados são atualizados automaticamente.</p>
-    </header>
-
-    <section class="panel">
-      <h2>Dados da carreta</h2>
-      <div class="fields">
-        <div class="field">
-          <label for="pesoAtual">Peso atual da carreta (kg)</label>
-          <input id="pesoAtual" type="number" min="0" step="0.01" value="18000" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label for="meta">Peso-alvo (kg)</label>
-          <input id="meta" type="number" min="0" step="0.01" value="27000" inputmode="decimal">
-        </div>
-        <div class="field">
-          <label for="barras">Barras restantes</label>
-          <input id="barras" type="number" min="0" step="1" value="12" inputmode="numeric">
-        </div>
-      </div>
-    </section>
-
-    <section class="panel">
-      <h2>Tipos de peças</h2>
-      <div class="toggle-row">
-        <div>
-          <div class="toggle-title">Dianteiro</div>
-          <div class="toggle-sub">2 peças por animal</div>
-        </div>
-        <label class="switch" aria-label="Ativar dianteiro">
-          <input id="usarDianteiro" type="checkbox" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="campoDianteiro" class="field">
-        <label for="mediaDianteiro">Média do dianteiro (kg por peça)</label>
-        <input id="mediaDianteiro" type="number" min="0" step="0.01" value="57" inputmode="decimal">
-      </div>
-      <div class="toggle-row" style="margin-top:15px">
-        <div>
-          <div class="toggle-title">Traseiro</div>
-          <div class="toggle-sub">2 peças por animal</div>
-        </div>
-        <label class="switch" aria-label="Ativar traseiro">
-          <input id="usarTraseiro" type="checkbox" checked>
-          <span class="slider"></span>
-        </label>
-      </div>
-      <div id="campoTraseiro" class="field">
-        <label for="mediaTraseiro">Média do traseiro (kg por peça)</label>
-        <input id="mediaTraseiro" type="number" min="0" step="0.01" value="75" inputmode="decimal">
-      </div>
-    </section>
-
-    <section class="panel" aria-live="polite">
-      <h2>Resultado em tempo real</h2>
-      <div id="resultado">
-        <div class="result-hero">
-          <div class="result-label">Animais completos necessários</div>
-          <div class="big-number" id="animais">35</div>
-          <div class="small-note" id="pesoPorAnimal">Peso considerado por animal: 264 kg</div>
-        </div>
-        <div class="stats">
-          <div class="stat"><div class="stat-label">Peças dianteiras</div><div class="stat-value" id="pecasD">70</div></div>
-          <div class="stat"><div class="stat-label">Peças traseiras</div><div class="stat-value" id="pecasT">70</div></div>
-          <div class="stat"><div class="stat-label">Peso adicional</div><div class="stat-value" id="pesoAdicional">9.240 kg</div></div>
-          <div class="stat"><div class="stat-label">Peso final previsto</div><div class="stat-value" id="pesoFinal">27.240 kg</div></div>
-        </div>
-        <div class="summary-line" style="margin-top:12px"><span>Total de peças</span><strong id="totalPecas">140</strong></div>
-        <div class="summary-line"><span>Média exata por barra</span><strong id="mediaBarra">11,67 peças</strong></div>
-        <div class="summary-line"><span>Orientação (próximo número par)</span><strong id="orientacao">12 peças por barra</strong></div>
-        <div id="alerta" class="status ok">Dentro da faixa de 6 a 16 peças por barra.</div>
-      </div>
-      <div id="erro" class="muted-box hidden"></div>
-      <div class="actions">
-        <button type="button" id="restaurar" class="secondary">Restaurar valores de teste</button>
-      </div>
-    </section>
-
-    <footer>
-      O cálculo considera animais completos e 2 peças por animal para cada tipo selecionado.
-      A média por barra é uma orientação matemática; a distribuição física deve respeitar a montagem real da carga.
-    </footer>
-  </main>
-
-  <script>
-    const $ = (id) => document.getElementById(id);
-    const ids = ["pesoAtual", "meta", "barras", "mediaDianteiro", "mediaTraseiro", "usarDianteiro", "usarTraseiro"];
-    const number = (id) => {
-      const v = Number($(id).value);
-      return Number.isFinite(v) ? v : 0;
-    };
-    const fmt = (v, digits = 2) => new Intl.NumberFormat("pt-BR", {
-      maximumFractionDigits: digits,
-      minimumFractionDigits: 0
-    }).format(v);
-    const show = (id, value) => $(id).textContent = value;
-
-    function calcular() {
-      const pesoAtual = Math.max(0, number("pesoAtual"));
-      const meta = Math.max(0, number("meta"));
-      const barras = Math.max(0, Math.floor(number("barras")));
-      const usarD = $("usarDianteiro").checked;
-      const usarT = $("usarTraseiro").checked;
-      const mediaD = Math.max(0, number("mediaDianteiro"));
-      const mediaT = Math.max(0, number("mediaTraseiro"));
-
-      $("campoDianteiro").classList.toggle("hidden", !usarD);
-      $("campoTraseiro").classList.toggle("hidden", !usarT);
-      $("resultado").classList.remove("hidden");
-      $("erro").classList.add("hidden");
-
-      if (!usarD && !usarT) {
-        erro("Ative pelo menos um tipo de peça para calcular.");
-        return;
-      }
-      if (meta <= 0) {
-        erro("Informe um peso-alvo maior que zero.");
-        return;
-      }
-      if ((usarD && mediaD <= 0) || (usarT && mediaT <= 0)) {
-        erro("Informe uma média maior que zero para cada tipo de peça ativado.");
-        return;
-      }
-
-      // Cada animal fornece 2 peças de cada tipo selecionado.
-      const kgPorAnimal = (usarD ? 2 * mediaD : 0) + (usarT ? 2 * mediaT : 0);
-      const faltamKg = Math.max(0, meta - pesoAtual);
-      const animais = faltamKg > 0 ? Math.ceil(faltamKg / kgPorAnimal) : 0;
-      const pecasD = usarD ? animais * 2 : 0;
-      const pecasT = usarT ? animais * 2 : 0;
-      const totalPecas = pecasD + pecasT;
-      const pesoAdicional = animais * kgPorAnimal;
-      const pesoFinal = pesoAtual + pesoAdicional;
-      const mediaBarra = barras > 0 ? totalPecas / barras : null;
-      // Próximo número par, incluindo o próprio valor quando já é par.
-      const orientacao = mediaBarra !== null && mediaBarra > 0 ? Math.ceil(mediaBarra / 2) * 2 : 0;
-
-      show("animais", fmt(animais, 0));
-      show("pesoPorAnimal", `Peso considerado por animal: ${fmt(kgPorAnimal)} kg`);
-      show("pecasD", fmt(pecasD, 0));
-      show("pecasT", fmt(pecasT, 0));
-      show("pesoAdicional", `${fmt(pesoAdicional)} kg`);
-      show("pesoFinal", `${fmt(pesoFinal)} kg`);
-      show("totalPecas", fmt(totalPecas, 0));
-      show("mediaBarra", mediaBarra === null ? "Informe as barras" : `${fmt(mediaBarra)} peças`);
-      show("orientacao", mediaBarra === null ? "—" : `${fmt(orientacao, 0)} peças por barra`);
-
-      const alerta = $("alerta");
-      alerta.className = "status";
-      if (mediaBarra === null) {
-        alerta.classList.add("warn");
-        alerta.textContent = "Informe quantas barras ainda restam para calcular a média por barra.";
-      } else if (totalPecas === 0) {
-        alerta.classList.add("ok");
-        alerta.textContent = "A meta já foi atingida. Nenhuma peça adicional é necessária.";
-      } else if (orientacao > 16) {
-        alerta.classList.add("bad");
-        alerta.textContent = "A orientação ultrapassa 16 peças por barra. Revise a quantidade de barras ou os dados.";
-      } else if (orientacao < 6) {
-        alerta.classList.add("warn");
-        alerta.textContent = "A orientação ficou abaixo da faixa usual de 6 a 16 peças por barra.";
-      } else {
-        alerta.classList.add("ok");
-        alerta.textContent = "Dentro da faixa de 6 a 16 peças por barra.";
-      }
-    }
-
-    function erro(msg) {
-      $("resultado").classList.add("hidden");
-      $("erro").textContent = msg;
-      $("erro").classList.remove("hidden");
-    }
-
-    ids.forEach(id => $(id).addEventListener("input", calcular));
-    $("restaurar").addEventListener("click", () => {
-      $("pesoAtual").value = "18000";
-      $("meta").value = "27000";
-      $("barras").value = "12";
-      $("mediaDianteiro").value = "57";
-      $("mediaTraseiro").value = "75";
-      $("usarDianteiro").checked = true;
-      $("usarTraseiro").checked = true;
-      calcular();
-    });
-    calcular();
-  </script>
-</body>
-</html>
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101713"><title>Calculadora de Carregamento</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1110;--panel:#171e1a;--ink:#edf4ef;--muted:#a0afa5;--line:#344239;--green:#55c58a;--soft:#1b3528;--warn:#40331b;--bad:#412323}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}.wrap{width:min(100% - 22px,760px);margin:auto;padding:12px 0 35px}
+header{background:linear-gradient(135deg,#101a14,#1b3d2b);border:1px solid #355442;padding:22px;border-radius:19px;margin-bottom:14px}.eyebrow{font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:800}h1{font-size:clamp(1.55rem,5vw,2.1rem);margin:7px 0}header p{margin:0;color:#c4d5ca;font-size:.9rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0}.tab,button{font:inherit;font-weight:750;border-radius:11px;padding:13px 9px;cursor:pointer}.tab{background:var(--panel);color:var(--muted);border:1px solid var(--line)}.tab.active{background:var(--soft);color:#9ce4b9;border-color:#397653}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px;margin-top:13px}h2{font-size:1.05rem;margin:0 0 14px}.fields,.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}label{display:block;color:var(--muted);font-size:.81rem;font-weight:650;margin-bottom:7px}input[type=number]{width:100%;background:#101713;color:var(--ink);border:1px solid #46564b;border-radius:10px;padding:13px;font:inherit;font-size:1.05rem;outline:none}input:focus{border-color:var(--green);box-shadow:0 0 0 3px #55c58a24}
+.toggle{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid #29352d}.toggle:first-of-type{border:0}.sub,.note{color:var(--muted);font-size:.8rem}.switch{width:50px;height:29px;position:relative}.switch input{opacity:0;width:0;height:0}.slider{position:absolute;inset:0;background:#46534a;border-radius:30px;cursor:pointer}.slider:before{content:"";position:absolute;width:21px;height:21px;left:4px;top:4px;background:white;border-radius:50%;transition:.18s}.switch input:checked+.slider{background:#278451}.switch input:checked+.slider:before{transform:translateX(21px)}
+.hero{background:var(--soft);border:1px solid #356346;border-radius:14px;padding:17px;margin-bottom:12px}.hero label{color:#a9d8b9}.big{font-size:clamp(2.5rem,11vw,3.7rem);font-weight:850;color:#9ce4b9;line-height:1.1;margin:5px 0}.stat{border:1px solid var(--line);background:#141b16;border-radius:12px;padding:13px}.stat small{color:var(--muted);font-size:.76rem}.value{font-size:clamp(1.4rem,6vw,2rem);font-weight:820;margin-top:4px;overflow-wrap:anywhere}.line{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid #29352d}.line span{color:var(--muted);font-size:.88rem}.line strong{text-align:right}.status{border-radius:10px;padding:11px 12px;font-size:.85rem;font-weight:700;margin-top:12px}.ok{background:var(--soft);color:#a9e7bf;border:1px solid #356346}.warn{background:var(--warn);color:#ffd887;border:1px solid #6e5728}.bad{background:var(--bad);color:#ffaaaa;border:1px solid #714040}.hidden{display:none!important}.action{margin-top:13px;background:#29352d;color:#d9e8de;border:1px solid #46564b;width:100%;min-height:44px}.intro{color:var(--muted);font-size:.87rem;line-height:1.5;margin:-4px 0 15px}footer{text-align:center;color:#829087;font-size:.75rem;line-height:1.5;padding:18px 8px}
+@media(max-width:520px){.fields{grid-template-columns:1fr}.panel{padding:15px}}
+</style></head><body><main class="wrap">
+<header><div class="eyebrow">Ferramenta operacional</div><h1>Calculadora de carregamento</h1><p>Controle de peso, peças e conferência de dianteiros e traseiros.</p></header>
+<nav class="tabs"><button class="tab active" id="tabCarga">Carregamento</button><button class="tab" id="tabConf">Conferência de bandas</button></nav>
+<div id="carga">
+<section class="panel"><h2>Dados da carreta</h2><div class="fields">
+<div class="field"><label for="peso">Peso atual da carreta (kg)</label><input id="peso" type="number" min="0" step=".01" value="18000"></div>
+<div class="field"><label for="meta">Peso-alvo (kg)</label><input id="meta" type="number" min="0" step=".01" value="27000"></div>
+<div class="field"><label for="barras">Barras restantes</label><input id="barras" type="number" min="0" step="1" value="12"></div></div></section>
+<section class="panel"><h2>Tipos de peças</h2>
+<div class="toggle"><div><b>Dianteiro</b><div class="sub">2 peças por animal</div></div><label class="switch"><input id="onD" type="checkbox" checked><span class="slider"></span></label></div>
+<div id="boxD"><label for="medD">Média do dianteiro (kg por peça)</label><input id="medD" type="number" min="0" step=".01" value="57"></div>
+<div class="toggle" style="margin-top:12px"><div><b>Traseiro</b><div class="sub">2 peças por animal</div></div><label class="switch"><input id="onT" type="checkbox" checked><span class="slider"></span></label></div>
+<div id="boxT"><label for="medT">Média do traseiro (kg por peça)</label><input id="medT" type="number" min="0" step=".01" value="75"></div></section>
+<section class="panel"><h2>Resultado em tempo real</h2><div id="out">
+<div class="hero"><label>Animais completos necessários</label><div class="big" id="animais">35</div><div class="note" id="kgAnimal">Peso considerado por animal: 264 kg</div></div>
+<div class="stats"><div class="stat"><small>Peças dianteiras</small><div class="value" id="pecD">70</div></div><div class="stat"><small>Peças traseiras</small><div class="value" id="pecT">70</div></div><div class="stat"><small>Peso adicional</small><div class="value" id="extra">9.240 kg</div></div><div class="stat"><small>Peso final previsto</small><div class="value" id="final">27.240 kg</div></div></div>
+<div class="line"><span>Total de peças</span><strong id="total">140</strong></div><div class="line"><span>Média exata por barra</span><strong id="mediaBarra">11,67 peças</strong></div><div class="line"><span>Orientação (próximo número par)</span><strong id="orientacao">12 peças por barra</strong></div><div id="alerta" class="status ok">Dentro da faixa de 6 a 16 peças por barra.</div></div><div id="erro" class="status bad hidden"></div><button class="action" id="resetCarga">Restaurar valores de teste</button></section></div>
+<div id="conf" class="hidden">
+<section class="panel"><h2>Conferência de bandas pesadas</h2><p class="intro">Adicione uma linha para cada pesagem ou grupo de pesagens. O sistema soma automaticamente todos os valores de dianteiro e traseiro.</p>
+<div id="linhasBandas"></div>
+<button type="button" class="action" id="adicionarLinha" style="margin-top:12px">＋ Adicionar linha</button>
+<div class="stats" style="margin-top:14px">
+<div class="stat"><small>Total de bandas dianteiras</small><div class="value" id="somaD">0</div></div>
+<div class="stat"><small>Total de bandas traseiras</small><div class="value" id="somaT">0</div></div>
+</div></section>
+<section class="panel"><h2>Resultado da conferência</h2><div class="hero"><label>Bois completos conferidos</label><div class="big" id="bois">0</div><div class="note">Considera os dois conjuntos: dianteiro e traseiro.</div></div>
+<div class="stats"><div class="stat"><small>Pares de dianteiro</small><div class="value" id="paresD">0</div></div><div class="stat"><small>Pares de traseiro</small><div class="value" id="paresT">0</div></div><div class="stat"><small>Bandas dianteiras ainda sem par</small><div class="value" id="pendD">0</div></div><div class="stat"><small>Bandas traseiras ainda sem par</small><div class="value" id="pendT">0</div></div></div>
+<div class="status ok" id="statusConf">Aguardando os dados de pesagem.</div><button class="action" id="resetConf">Zerar conferência</button></section></div>
+<footer>Os cálculos são atualizados automaticamente. A conferência considera 2 bandas de cada tipo por boi e informa apenas os bois completos com os dois conjuntos.</footer></main>
+<script>
+const $=id=>document.getElementById(id), n=id=>Math.max(0,Number($(id).value)||0), fmt=(v,d=2)=>new Intl.NumberFormat("pt-BR",{maximumFractionDigits:d}).format(v), put=(id,v)=>$(id).textContent=v;
+function calc(){let p=n("peso"),m=n("meta"),b=Math.floor(n("barras")),d=$("onD").checked,t=$("onT").checked,md=n("medD"),mt=n("medT");$("boxD").classList.toggle("hidden",!d);$("boxT").classList.toggle("hidden",!t);$("out").classList.remove("hidden");$("erro").classList.add("hidden");if(!d&&!t)return err("Ative pelo menos um tipo de peça.");if(m<=0)return err("Informe um peso-alvo maior que zero.");if((d&&md<=0)||(t&&mt<=0))return err("Informe a média dos tipos ativados.");let kg=(d?2*md:0)+(t?2*mt:0),animals=m>p?Math.ceil((m-p)/kg):0,pd=d?animals*2:0,pt=t?animals*2:0,total=pd+pt,add=animals*kg,fin=p+add,avg=b>0?total/b:null,even=avg>0?Math.ceil(avg/2)*2:0;put("animais",fmt(animals,0));put("kgAnimal",`Peso considerado por animal: ${fmt(kg)} kg`);put("pecD",fmt(pd,0));put("pecT",fmt(pt,0));put("extra",fmt(add)+" kg");put("final",fmt(fin)+" kg");put("total",fmt(total,0));put("mediaBarra",avg===null?"Informe as barras":fmt(avg)+" peças");put("orientacao",avg===null?"—":fmt(even,0)+" peças por barra");let a=$("alerta");a.className="status";if(avg===null){a.classList.add("warn");a.textContent="Informe quantas barras ainda restam."}else if(!total){a.classList.add("ok");a.textContent="A meta já foi atingida. Nenhuma peça adicional necessária."}else if(even>16){a.classList.add("bad");a.textContent="Acima de 16 peças por barra. Revise os dados."}else if(even<6){a.classList.add("warn");a.textContent="Abaixo da faixa usual de 6 a 16 peças por barra."}else{a.classList.add("ok");a.textContent="Dentro da faixa de 6 a 16 peças por barra."}}
+function err(s){$("out").classList.add("hidden");$("erro").textContent=s;$("erro").classList.remove("hidden")}
+let contadorLinhas = 0;
+function adicionarLinha(valorD="", valorT=""){
+  contadorLinhas++;
+  const id = contadorLinhas;
+  const linha = document.createElement("div");
+  linha.className = "panel";
+  linha.style.cssText = "padding:13px;margin:10px 0;background:#141b16";
+  linha.dataset.linha = id;
+  linha.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b>Pesagem ${id}</b><button type="button" class="tab" data-remover="${id}" style="padding:6px 10px;font-size:.8rem">Remover</button></div>
+  <div class="fields"><div class="field"><label>Dianteiro (bandas)</label><input type="number" min="0" step="1" inputmode="numeric" class="valor-banda-d" placeholder="Quantidade" value="${valorD}"></div>
+  <div class="field"><label>Traseiro (bandas)</label><input type="number" min="0" step="1" inputmode="numeric" class="valor-banda-t" placeholder="Quantidade" value="${valorT}"></div></div>`;
+  $("linhasBandas").appendChild(linha);
+  linha.querySelectorAll("input").forEach(el=>el.addEventListener("input",conf));
+  linha.querySelector("[data-remover]").addEventListener("click",()=>{linha.remove();conf();});
+  conf();
+}
+function conf(){
+  const dInputs=[...document.querySelectorAll(".valor-banda-d")];
+  const tInputs=[...document.querySelectorAll(".valor-banda-t")];
+  const d=dInputs.reduce((s,e)=>s+Math.max(0,Math.floor(Number(e.value)||0)),0);
+  const t=tInputs.reduce((s,e)=>s+Math.max(0,Math.floor(Number(e.value)||0)),0);
+  const pd=Math.floor(d/2),pt=Math.floor(t/2),bois=Math.min(pd,pt),rd=d-2*bois,rt=t-2*bois;
+  put("somaD",fmt(d,0));put("somaT",fmt(t,0));put("bois",fmt(bois,0));
+  put("paresD",fmt(pd,0));put("paresT",fmt(pt,0));put("pendD",fmt(rd,0));put("pendT",fmt(rt,0));
+  let s=$("statusConf");s.className="status";
+  if(d===0&&t===0){s.classList.add("ok");s.textContent="Aguardando os dados de pesagem."}
+  else if(d===t&&d%2===0){s.classList.add("ok");s.textContent=`Está batendo: ${bois} bois completos, com a mesma quantidade de bandas dos dois tipos.`}
+  else if(d===t){s.classList.add("warn");s.textContent="As quantidades são iguais, mas há bandas sem par. Confira os registros."}
+  else{s.classList.add("warn");s.textContent=`Não está batendo: há ${Math.abs(d-t)} banda(s) a mais de ${d>t?"dianteiro":"traseiro"}. Confira a diferença.`}
+}
+function tab(which){let c=which==="carga";$("carga").classList.toggle("hidden",!c);$("conf").classList.toggle("hidden",c);$("tabCarga").classList.toggle("active",c);$("tabConf").classList.toggle("active",!c)}
+["peso","meta","barras","medD","medT","onD","onT"].forEach(id=>$(id).addEventListener("input",calc));$("adicionarLinha").addEventListener("click",()=>adicionarLinha());$("tabCarga").onclick=()=>tab("carga");$("tabConf").onclick=()=>tab("conf");$("resetCarga").onclick=()=>{ $("peso").value=18000;$("meta").value=27000;$("barras").value=12;$("medD").value=57;$("medT").value=75;$("onD").checked=true;$("onT").checked=true;calc()};$("resetConf").onclick=()=>{$("linhasBandas").innerHTML="";contadorLinhas=0;adicionarLinha();};calc();adicionarLinha();
+</script></body></html>
